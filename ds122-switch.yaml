@@ -39,7 +39,7 @@ switch:
   - platform: gpio
     id: relay
     name: "Switch"
-    pin: GPIO13         
+    pin: GPIO13        
     restore_mode: RESTORE_DEFAULT_OFF
 
 binary_sensor:
@@ -63,6 +63,11 @@ sensor:
   - platform: uptime
     name: "Uptime"
 
+text_sensor:
+  - platform: wifi_info
+    mac_address:
+      name: "MAC Address"
+      
 button:
   - platform: restart
     name: "Restart"
