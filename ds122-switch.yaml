@@ -1,0 +1,68 @@
+esphome:
+  name: ds122-switch
+  friendly_name: DS122 Switch
+
+esp8266:
+  board: esp8285
+  restore_from_flash: true
+
+# GPIO3 (RX) is the button, so serial logging must be off.
+# Logs are still available over Wi-Fi in HA and the web page.
+logger:
+  baud_rate: 0
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "DS122 Fallback"
+    password: password
+
+captive_portal:
+
+web_server:
+  port: 80
+
+# LED on GPIO12. GPIO12 reads low at rest, which suggests it drives
+# a transistor (active-high). If the LED behaves backwards, set inverted: true.
+status_led:
+  pin:
+    number: GPIO12
+    inverted: false
+
+switch:
+  - platform: gpio
+    id: relay
+    name: "Switch"
+    pin: GPIO13         
+    restore_mode: RESTORE_DEFAULT_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: key1
+    name: "Button"
+    pin:
+      number: GPIO3
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - switch.toggle: relay
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+
+button:
+  - platform: restart
+    name: "Restart"
